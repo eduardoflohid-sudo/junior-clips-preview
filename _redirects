@@ -1,0 +1,18 @@
+# Permanent redirects from the old WordPress URLs (Netlify / Cloudflare Pages format).
+# Netlify matches these with or without the trailing slash.
+# Keep Netlify's "Pretty URLs" setting OFF, or /faq.html would itself redirect to /faq (an extra hop).
+/faq/                                   /faq.html            301
+/junior-clips-policies/                 /policies.html       301
+/join-our-team/                         /careers.html        301
+/the-ultimate-first-haircut-adventure/  /first-haircut.html  301
+/terms-and-conditions/                  /terms.html          301
+/location/                              /#visit              301
+/book-online/                           https://go.booker.com/location/JuniorClips  301
+
+# OWNER DECISION NEEDED: these live pages have no new equivalent yet.
+# Uncomment a line once its destination is approved.
+# /kids-hairstyles/                     /#services           301
+# /kids-haircut-experts/                /#stylists           301
+# /5-off-kids-haircuts-san-diego/       ???   (a live promotion: keep, retire or move?)
+# /waitlist-dashboard/                  ???   (working waitlist feature: must stay reachable)
+# /waitlist-status/                     ???   (working waitlist feature: must stay reachable)

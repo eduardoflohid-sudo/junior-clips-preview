@@ -7,6 +7,12 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const BOOKER = 'https://go.booker.com/location/JuniorClips';
   const MENU = 'https://go.booker.com/location/JuniorClips/service-menu';
+  // Booker service pages (each opens with that service already chosen).
+  // Checked on 2026-11-28 by loading each URL directly. If a service is
+  // re-created in Booker its number changes: update it here, or delete the
+  // line and that option falls back to the full service menu.
+  const SERVICE = (id) => `${BOOKER}/detail-summary/${id}`;
+  const BOOKER_IDS = { kid: 2566712, first: 2566717, specialty: 2566715, bangs: 2566722, grownup: 2566730 };
 
   /* ---------- Hours (America/Los_Angeles) ---------- */
   const HOURS = { 0: [11, 19], 1: [10, 20], 2: [10, 20], 3: [10, 20], 4: [10, 20], 5: [10, 20], 6: [10, 20] };
@@ -53,10 +59,16 @@
     const o2 = OPTIONS[key];
     const box = $('[data-bk-summary]', dlg);
     if (!o2) { box.classList.remove('is-on'); box.innerHTML = ''; return; }
+    const id = BOOKER_IDS[key];
+    const url = id ? SERVICE(id) : MENU;
+    const next = o2.call
+      ? 'Styling needs a quick chat first, so please call. You can also browse every service on Booker.'
+      : id ? `Next: Booker opens with <b>${o2.t}</b> already selected. Press Continue there to pick a day and time.`
+      : 'Next: Booker opens its service menu. Choose this service there, then pick a day and time.';
     const primary = o2.call
-      ? `<a class="btn btn--pink btn--block" href="tel:+16197969968"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call (619) 796-9968 to plan the look</a><a class="btn btn--ghost btn--block" href="${MENU}" target="_blank" rel="noopener">Browse the service menu ↗</a>`
-      : `<a class="btn btn--pink btn--block" href="${MENU}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Choose a time on Booker ↗</a><a class="btn btn--ghost btn--block" href="tel:+16197969968"><svg aria-hidden="true"><use href="#i-phone"/></svg>Or call (619) 796-9968</a>`;
-    box.innerHTML = `<div class="bk-summary-top"><b>${o2.t}</b><span class="amt">${o2.a}</span></div><ul>${o2.li.map((l) => `<li>${ico}<span>${l}</span></li>`).join('')}<li>${ico}<span>${nextLine} · walk-ins welcome</span></li></ul><div class="bk-actions">${primary}</div>`;
+      ? `<a class="btn btn--pink btn--block" href="tel:+16197969968"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call (619) 796-9968 to plan the look</a><a class="btn btn--ghost btn--block" href="${MENU}" target="_blank" rel="noopener">Browse the service menu ↗<span class="sr-only"> (opens Booker in a new tab)</span></a>`
+      : `<a class="btn btn--pink btn--block" href="${url}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>${id ? 'Continue to Booker' : 'Open Booker’s menu'} ↗<span class="sr-only"> (opens in a new tab)</span></a><a class="btn btn--ghost btn--block" href="tel:+16197969968"><svg aria-hidden="true"><use href="#i-phone"/></svg>Or call (619) 796-9968</a>`;
+    box.innerHTML = `<div class="bk-summary-top"><b>${o2.t}</b><span class="amt">${o2.a}</span></div><ul>${o2.li.map((l) => `<li>${ico}<span>${l}</span></li>`).join('')}<li>${ico}<span>${nextLine} · walk-ins welcome</span></li></ul><p class="bk-next">${next}</p><div class="bk-actions">${primary}</div>`;
     box.classList.add('is-on');
   };
   if (dlg && typeof dlg.showModal === 'function') {
@@ -64,14 +76,23 @@
     $$('input[name="bk"]', dlg).forEach((r) => r.addEventListener('change', () => render(r.value)));
     $('[data-bk-close]', dlg).addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', () => document.body.classList.remove('bk-open'));
+    // Return focus to the button that opened the ticket (or the menu button if
+    // that link lived inside the now-closed mobile menu).
+    let opener = null;
+    dlg.addEventListener('close', () => {
+      document.body.classList.remove('bk-open');
+      // A closed mobile menu is visibility:hidden, which offsetParent alone does not catch.
+      const visible = (el) => !!el && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.offsetParent !== null);
+      const target = visible(opener) ? opener : visible($('.menu-toggle')) ? $('.menu-toggle') : null;
+      target?.focus();
+      opener = null;
+    });
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[data-book]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      document.body.classList.remove('menu-open');
-      $('#site-nav')?.classList.remove('is-open');
-      $('.menu-toggle')?.setAttribute('aria-expanded', 'false');
+      opener = a;
+      window.__jcCloseMenu?.();
       const pick = a.dataset.bookPick;
       $$('input[name="bk"]', dlg).forEach((r) => (r.checked = r.value === pick));
       render(pick);

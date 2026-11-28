@@ -1075,3 +1075,38 @@ a, button { -webkit-tap-highlight-color: rgba(241, 81, 130, .15); }
   .gr-card.gr-card--cta { flex-direction: column; align-items: flex-start; }
   .gr-card--cta .gr-text { white-space: normal; }
 }
+
+/* =========================================================================
+   LAUNCH READINESS: accessibility + forms (no visual redesign)
+   ========================================================================= */
+/* Pink buttons: white text needs a deeper pink for 4.5:1 (was 3.37:1 on #f15182).
+   Uses the palette's own --pink-d; hover goes one step deeper. */
+:root { --pink-btn: #d0346a; --pink-btn-h: #b8295c; }
+.btn--pink { --bg: var(--pink-btn); }
+.btn--pink:hover { --bg: var(--pink-btn-h); box-shadow: 0 16px 30px -12px rgba(208, 52, 106, .7); }
+/* Focus ring stays brand pink, but switches to ink where the background is pink or teal */
+.finale :focus-visible, .scene:nth-child(4) :focus-visible, .btn--pink:focus-visible, .bk-opt:has(input:focus-visible) { outline-color: var(--ink); }
+/* Busy (sending) button keeps its colours so the label stays readable */
+.btn:disabled { cursor: progress; transform: none; box-shadow: none; }
+
+/* Honeypot: off-screen for people, still in the DOM for bots */
+.hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+/* Delivery problem box (shown only when the endpoint fails) */
+.form-alert { margin: 0 0 1rem; padding: .9rem 1.1rem; border-radius: 16px; background: var(--pink-l); box-shadow: inset 0 0 0 2px var(--pink-d); color: var(--ink); font-size: .94rem; line-height: 1.5; text-align: left; }
+.form-alert p { margin: 0; }
+.form-alert a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--pink-d); text-underline-offset: 3px; }
+.radio-group:has([aria-invalid="true"]) legend, .field.has-error .check { color: var(--ink); }
+.field.has-error .check input, .radio-group:has([aria-invalid="true"]) .radio-opt input { outline: 2.5px solid var(--pink-d); outline-offset: 2px; }
+.field.has-error .radio-group .field-error, .field.has-error > .field-error { display: block; margin-top: .35rem; }
+
+/* Mobile menu overlay: background is inert while it is open */
+body.menu-open main, body.menu-open .site-footer, body.menu-open .mobile-bar { pointer-events: none; }
+.bk-next { margin: .25rem 0 .9rem; font-size: .92rem; line-height: 1.5; color: var(--ink-2, var(--ink)); }
+/* Reviews: honest aggregate + Google Maps attribution (Google's text rules: sans-serif 400, #5E5E5E, 12–16px, no wrapping) */
+.gr-g svg { width: 22px; height: 22px; color: #f5a623; fill: currentColor; }
+.gr-score .gr-sub { margin-top: .05rem; font-weight: 500; }
+.gmaps-attr { display: inline-block; margin-left: .5rem; font: 400 12px/1.4 Roboto, Arial, sans-serif; letter-spacing: normal; color: #5e5e5e; white-space: nowrap; }
+/* Small phones (≤380px): the quick-action bar's buttons ran past the screen edge */
+@media (max-width: 380px) {
+  .mobile-bar .btn { min-width: 0; padding-inline: .7rem; gap: .45rem; }
+}

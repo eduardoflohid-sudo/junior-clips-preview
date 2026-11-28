@@ -38,33 +38,37 @@ ogimage: hero-3.jpg
       <div class="form-card" id="apply" style="position:sticky;top:calc(var(--header-h) + 1.5rem)">
         <h2 class="h-md">Apply in two minutes</h2>
         <p>Tell us a bit about yourself and we’ll be in touch.</p>
-        <form data-form data-subject="Job application – Junior Clips" novalidate>
+        <form name="careers" method="post" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-form>
+          <input type="hidden" name="form-name" value="careers">
+          <input type="hidden" name="subject" value="Job application – Junior Clips">
+          <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <div class="form-grid">
-            <div class="field"><label for="a-first">First name</label><input id="a-first" name="First name" autocomplete="given-name" required><span class="field-error" aria-live="polite"></span></div>
-            <div class="field"><label for="a-last">Last name</label><input id="a-last" name="Last name" autocomplete="family-name" required><span class="field-error" aria-live="polite"></span></div>
-            <div class="field field--full"><label for="a-email">Email address</label><input id="a-email" name="Email" type="email" autocomplete="email" spellcheck="false" required><span class="field-error" aria-live="polite"></span></div>
-            <div class="field"><label for="a-phone">Phone number</label><input id="a-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 \(\)\+\-\.]+" required><span class="field-error" aria-live="polite"></span></div>
-            <div class="field"><label for="a-zip">ZIP code <span class="opt">(optional)</span></label><input id="a-zip" name="ZIP" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" data-msg="Please enter a 5-digit ZIP code."><span class="field-error" aria-live="polite"></span></div>
+            <div class="field"><label for="a-first">First name</label><input id="a-first" aria-describedby="a-first-error" maxlength="60" name="first_name" autocomplete="given-name" required><span class="field-error" id="a-first-error"></span></div>
+            <div class="field"><label for="a-last">Last name</label><input id="a-last" aria-describedby="a-last-error" maxlength="60" name="last_name" autocomplete="family-name" required><span class="field-error" id="a-last-error"></span></div>
+            <div class="field field--full"><label for="a-email">Email address</label><input id="a-email" aria-describedby="a-email-error" maxlength="254" name="email" type="email" autocomplete="email" spellcheck="false" required><span class="field-error" id="a-email-error"></span></div>
+            <div class="field"><label for="a-phone">Phone number</label><input id="a-phone" aria-describedby="a-phone-error" maxlength="25" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 \(\)\+\-\.]+" required><span class="field-error" id="a-phone-error"></span></div>
+            <div class="field"><label for="a-zip">ZIP code <span class="opt">(optional)</span></label><input id="a-zip" aria-describedby="a-zip-error" maxlength="5" name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" data-msg="Please enter a 5-digit ZIP code."><span class="field-error" id="a-zip-error"></span></div>
             <div class="field field--full">
-              <fieldset class="radio-group" data-required>
+              <fieldset class="radio-group" id="a-license" data-required data-label="License question" aria-describedby="a-license-error">
                 <legend>Do you currently hold a valid California Barber or Cosmetology license?</legend>
-                <label class="radio-opt"><input type="radio" name="License" value="Yes">Yes</label>
-                <label class="radio-opt"><input type="radio" name="License" value="No (not a stylist or barber)">No (not a stylist or barber)</label>
-                <label class="radio-opt"><input type="radio" name="License" value="No (current student)">No (I’m a current student)</label>
-                <span class="field-error" aria-live="polite"></span>
+                <label class="radio-opt"><input type="radio" name="license" required aria-describedby="a-license-error" value="Yes">Yes</label>
+                <label class="radio-opt"><input type="radio" name="license" required aria-describedby="a-license-error" value="No (not a stylist or barber)">No (not a stylist or barber)</label>
+                <label class="radio-opt"><input type="radio" name="license" required aria-describedby="a-license-error" value="No (current student)">No (I’m a current student)</label>
+                <span class="field-error" id="a-license-error"></span>
               </fieldset>
             </div>
             <div class="field field--full">
-              <label class="check"><input type="checkbox" name="Privacy notice" value="Agreed" required><span>I agree to the Junior Clips <a href="policies.html#privacy">privacy notice</a>.</span></label>
-              <span class="field-error" aria-live="polite"></span>
+              <label class="check"><input type="checkbox" id="a-privacy" name="privacy_consent" value="Agreed" required aria-describedby="a-privacy-error"><span>I agree to the Junior Clips <a href="policies.html#privacy">privacy notice</a>.</span></label>
+              <span class="field-error" id="a-privacy-error"></span>
             </div>
-            <div class="field field--full"><button class="btn btn--block" type="submit">Submit my application <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+            <div class="field field--full"><p class="form-status sr-only" role="status" data-form-status></p>
+              <div class="form-alert" role="alert" data-form-alert hidden></div><button class="btn btn--block" type="submit" data-label="Submit my application">Submit my application <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
           </div>
         </form>
-        <div class="form-success form-success-tpl" hidden tabindex="-1" role="status">
+        <div class="form-success" data-form-success hidden tabindex="-1">
           <div class="ic" aria-hidden="true"><svg><use href="#i-check"/></svg></div>
           <h3 class="h-md">Thanks for applying!</h3>
-          <p>Your email app should open with your application ready to send. If it didn’t, <a data-mail href="mailto:wecare@juniorclips.com">tap here to open it</a>.</p>
+          <p>We received your application and will be in touch. Questions in the meantime? Call <a href="tel:+16197969968">(619) 796-9968</a>.</p>
         </div>
       </div>
     </div>

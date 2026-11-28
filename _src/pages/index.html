@@ -28,7 +28,7 @@ bodyclass: home
           <a class="btn btn--ghost" href="#services">See prices</a>
         </div>
         <ul class="hero-trust reveal" style="--d:.55s" aria-label="Why parents choose Junior Clips">
-          <li><span class="stars" aria-hidden="true">★★★★★</span><span><b>850+</b> Google reviews</span></li>
+          <li><span class="stars" aria-hidden="true">★</span><span><b>900+</b> Google reviews</span></li>
           <li><svg aria-hidden="true"><use href="#i-smile"/></svg><span><b>Walk-ins</b> welcome</span></li>
           <li><svg aria-hidden="true"><use href="#i-car"/></svg><span><b>Free</b> mall parking</span></li>
         </ul>
@@ -47,22 +47,22 @@ bodyclass: home
     <div class="wrap">
       <div class="gr-head">
         <div>
-          <p class="kicker">Fresh from Google</p>
+          <p class="kicker">From Google</p>
           <h2 id="gr-h">Happy parents, <em>happy kids.</em></h2>
         </div>
         <a class="gr-score" href="https://www.google.com/maps/search/?api=1&amp;query=Junior+Clips+3030+Plaza+Bonita+Rd+National+City+CA" target="_blank" rel="noopener" data-gr-link>
-          <span class="gr-g" aria-hidden="true">G</span>
-          <span><b data-gr-rating>850+</b> <span class="gr-stars" aria-hidden="true">★★★★★</span><small data-gr-count>Google reviews</small></span>
+          <span class="gr-g" aria-hidden="true"><svg><use href="#i-star"/></svg></span>
+          <span><b data-gr-rating>900+</b> <small data-gr-count>reviews on Google</small><small class="gr-sub" data-gr-sub hidden></small></span>
         </a>
       </div>
-      <div class="gr-track" data-gr-track role="list" aria-label="Recent Google reviews">
+      <div class="gr-track" data-gr-track role="list" aria-label="Selected Google reviews">
         <!-- Live reviews appear here. Without a Google key the cards below stay as a link to Google. -->
         <div class="gr-card gr-card--cta" role="listitem">
-          <p class="gr-text">See what hundreds of San Diego families say about their visit.</p>
+          <p class="gr-text">See what San Diego families say about their visit, in their own words.</p>
           <a class="btn btn--pink btn--sm" href="https://www.google.com/maps/search/?api=1&amp;query=Junior+Clips+3030+Plaza+Bonita+Rd+National+City+CA" target="_blank" rel="noopener" data-gr-link>Read our Google reviews</a>
         </div>
       </div>
-      <p class="gr-foot"><span data-gr-note>A few of our favorite Google reviews.</span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Junior+Clips+3030+Plaza+Bonita+Rd+National+City+CA" target="_blank" rel="noopener" data-gr-link>Read every review on Google&nbsp;↗</a></p>
+      <p class="gr-foot"><span data-gr-note>Reviews are written by families on Google.</span> <a href="https://www.google.com/maps/search/?api=1&amp;query=Junior+Clips+3030+Plaza+Bonita+Rd+National+City+CA" target="_blank" rel="noopener" data-gr-link>Read every review on Google&nbsp;↗</a> <span class="gmaps-attr" translate="no" data-gr-attr hidden>Google Maps</span></p>
     </div>
   </section>
 
@@ -241,7 +241,7 @@ bodyclass: home
             <p class="kid">Mirror time! Say hello to the brand-new, extra-fresh you.</p>
             <p class="parent"><b>First haircut?</b> You’ll take home a First Haircut Certificate, and we can save a little lock of hair.</p>
             <div class="cta-inline">
-              <a class="btn btn--pink" href="https://go.booker.com/location/JuniorClips" target="_blank" rel="noopener" data-book data-book-pick="first">Book a first haircut</a>
+              <a class="btn btn--pink" href="https://go.booker.com/location/JuniorClips/detail-summary/2566717" target="_blank" rel="noopener" data-book data-book-pick="first">Book a first haircut</a>
               <a class="btn btn--ghost" href="first-haircut.html">First haircut guide</a>
             </div>
           </div>
@@ -278,7 +278,7 @@ bodyclass: home
         <figure class="ph ph-1" data-depth="30"><img src="assets/img/hero-1.jpg" width="1183" height="1200" alt="Boy grinning during his haircut" loading="lazy"><figcaption>all smiles</figcaption></figure>
         <figure class="ph ph-3" data-depth="-20"><img src="assets/img/hero-2.jpg" width="1200" height="800" alt="Stylist combing a boy’s curly hair" loading="lazy" style="object-position:50% 30%"><figcaption>curls, loved</figcaption></figure>
         <figure class="ph ph-4" data-depth="50"><img src="assets/img/first-haircut.jpg" width="1200" height="1200" alt="A framed Junior Clips first haircut certificate" loading="lazy"><figcaption>first cut, framed</figcaption></figure>
-        <div class="sticker sticker--reviews" data-depth="70"><div><b>850+</b><span>Google<br>reviews ★★★★★</span></div></div>
+        <div class="sticker sticker--reviews" data-depth="70"><div><b>900+</b><span>Google<br>reviews</span></div></div>
       </div>
       <div>
         <p class="kicker reveal">Parents say it best</p>
@@ -391,22 +391,25 @@ bodyclass: home
           <div class="postcard-stamp" aria-hidden="true" data-mascot-static></div>
           <h3>Send us a postcard</h3>
           <p>First haircut nerves, sensory needs or a styling idea? Tell us and we’ll reply by email.</p>
-          <form data-form data-subject="Website inquiry – Junior Clips" novalidate>
+          <form name="contact" method="post" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-form>
+            <input type="hidden" name="form-name" value="contact">
+            <input type="hidden" name="subject" value="Website inquiry – Junior Clips">
+            <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
             <div class="form-grid">
-              <div class="field"><label for="c-first">First name</label><input id="c-first" name="First name" autocomplete="given-name" required><span class="field-error" aria-live="polite"></span></div>
-              <div class="field"><label for="c-last">Last name</label><input id="c-last" name="Last name" autocomplete="family-name" required><span class="field-error" aria-live="polite"></span></div>
-              <div class="field"><label for="c-email">Email</label><input id="c-email" name="Email" type="email" autocomplete="email" spellcheck="false" required><span class="field-error" aria-live="polite"></span></div>
-              <div class="field"><label for="c-phone">Phone</label><input id="c-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 \(\)\+\-\.]+" required><span class="field-error" aria-live="polite"></span></div>
-              <div class="field field--full"><label for="c-msg">Your message <span class="opt">(optional)</span></label><textarea id="c-msg" name="Message" rows="3"></textarea></div>
-              <input type="hidden" name="ZIP" value="">
-              <div class="field field--full"><button class="btn btn--block" type="submit">Send postcard <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+              <div class="field"><label for="c-first">First name</label><input id="c-first" aria-describedby="c-first-error" maxlength="60" name="first_name" autocomplete="given-name" required><span class="field-error" id="c-first-error"></span></div>
+              <div class="field"><label for="c-last">Last name</label><input id="c-last" aria-describedby="c-last-error" maxlength="60" name="last_name" autocomplete="family-name" required><span class="field-error" id="c-last-error"></span></div>
+              <div class="field"><label for="c-email">Email</label><input id="c-email" aria-describedby="c-email-error" maxlength="254" name="email" type="email" autocomplete="email" spellcheck="false" required><span class="field-error" id="c-email-error"></span></div>
+              <div class="field"><label for="c-phone">Phone</label><input id="c-phone" aria-describedby="c-phone-error" maxlength="25" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 \(\)\+\-\.]+" required><span class="field-error" id="c-phone-error"></span></div>
+              <div class="field field--full"><label for="c-msg">Your message <span class="opt">(optional)</span></label><textarea id="c-msg" maxlength="2000" name="message" rows="3"></textarea></div>
+              <div class="field field--full"><p class="form-status sr-only" role="status" data-form-status></p>
+                <div class="form-alert" role="alert" data-form-alert hidden></div><button class="btn btn--block" type="submit" data-label="Send postcard">Send postcard <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
             </div>
             <p class="form-note">Please don’t include payment details or sensitive medical information. <a href="policies.html#privacy">Privacy policy</a>.</p>
           </form>
-          <div class="form-success form-success-tpl" hidden tabindex="-1" role="status">
+          <div class="form-success" data-form-success hidden tabindex="-1">
             <div class="ic" aria-hidden="true"><svg><use href="#i-check"/></svg></div>
-            <h3>Almost there!</h3>
-            <p>Your email app should open with your postcard ready to send. If it didn’t, <a data-mail href="mailto:wecare@juniorclips.com">tap here</a> or call <a href="tel:+16197969968">(619) 796-9968</a>.</p>
+            <h3>Postcard received!</h3>
+            <p>Thanks for writing. We’ll reply by email. Need us sooner? Call <a href="tel:+16197969968">(619) 796-9968</a>.</p>
           </div>
         </div>
       </div>
