@@ -991,3 +991,87 @@ a, button { -webkit-tap-highlight-color: rgba(241, 81, 130, .15); }
 .finale .btn--ghost-light, .cta-box .btn--ghost { --fg: var(--ink-on-pink); box-shadow: inset 0 0 0 2px var(--ink-on-pink); }
 .face--front .nameplate small { color: var(--ink-on-pink); }
 .finale h2 em { color: #fff; }
+
+/* ==========================================================================
+   HERO v3.2 — refined opening: calm, balanced, one accent colour at a time
+   ========================================================================== */
+.hero {
+  min-height: 0; display: block;
+  padding: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)) 0 clamp(3.5rem, 7vw, 6rem);
+  background:
+    radial-gradient(55% 65% at 88% 38%, #e2f6f3 0%, rgba(226, 246, 243, 0) 70%),
+    radial-gradient(35% 45% at 0% 100%, #fff1f5 0%, rgba(255, 241, 245, 0) 70%),
+    #fff;
+}
+.hero-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+.hero-meta { gap: .75rem 1rem; margin-bottom: clamp(1.25rem, 2.4vw, 1.75rem); }
+.hero-meta .kicker { margin: 0; }
+.status-chip { font-size: .85rem; color: var(--ink-2); }
+
+.hero-title {
+  color: var(--ink); font-weight: 600; line-height: 1.02;
+  font-size: clamp(2.8rem, 5.5vw, 5.4rem); margin: 0 0 clamp(1.25rem, 2.4vw, 1.75rem);
+}
+.hero-title em { color: var(--pink); font-size: 1.12em; line-height: .9; }
+.hero-sub { font-size: clamp(1.06rem, 1.25vw, 1.2rem); line-height: 1.6; max-width: 44ch; color: var(--ink-2); margin-bottom: clamp(1.75rem, 3vw, 2.25rem); }
+.hero-actions { gap: .75rem; }
+.hero-actions .btn--ghost { box-shadow: inset 0 0 0 2px var(--line); }
+.hero-actions .btn--ghost:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.hero-trust { list-style: none; display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin: clamp(1.75rem, 3vw, 2.5rem) 0 0; padding: 1.4rem 0 0; border-top: 1px solid var(--line); font-size: .92rem; color: var(--ink-2); }
+.hero-trust li { display: flex; align-items: center; gap: .5rem; }
+.hero-trust b { color: var(--ink); font-weight: 700; }
+.hero-trust svg { width: 18px; height: 18px; color: var(--teal-d); flex: none; }
+.hero-trust .stars { color: #f5a623; letter-spacing: .06em; font-size: .85rem; }
+
+.hero-stage { aspect-ratio: 4 / 5; width: min(100%, 470px, 66svh * .8); max-height: none; max-width: none; justify-self: end; }
+.arch { inset: 0; border-radius: 999px 999px 32px 32px; box-shadow: 18px 18px 0 0 var(--teal-l); background: var(--teal-l); }
+.arch img { transform: scale(1.04) translate(var(--px, 0), var(--py, 0)); }
+.hero-badge {
+  position: absolute; left: -12%; bottom: 9%; z-index: 2; display: flex; align-items: center; gap: .8rem; max-width: 280px;
+  padding: .8rem 1.15rem .8rem .8rem; border-radius: 20px; background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 48px -22px rgba(10, 48, 58, .4);
+}
+.hero-badge img { width: 46px; height: 46px; flex: none; }
+.hero-badge p { margin: 0; line-height: 1.3; }
+.hero-badge b { display: block; font: 600 1.02rem/1.2 var(--serif); color: var(--ink); }
+.hero-badge span { font-size: .86rem; color: var(--ink-3); }
+
+/* reviews follow straight on from the hero */
+.g-reviews { padding-top: clamp(1rem, 3vw, 2.5rem); }
+
+@media (max-width: 1020px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-copy { max-width: 640px; }
+  .hero-stage { justify-self: start; width: min(100%, 420px); margin: 1rem 0 0 6%; }
+}
+@media (max-width: 640px) {
+  .hero { padding-top: calc(var(--header-h) + 1.75rem); padding-bottom: 2.5rem; background: radial-gradient(90% 40% at 100% 75%, #e2f6f3 0%, rgba(226, 246, 243, 0) 70%), #fff; }
+  .hero-title { font-size: clamp(2.5rem, 11.5vw, 3.3rem); }
+  .hero-actions .btn { flex: 1 1 auto; }
+  .hero-trust { gap: .55rem 1.25rem; font-size: .88rem; }
+  .hero-stage { width: 86%; margin: .5rem auto 0; justify-self: center; }
+  .hero-badge { left: -6%; bottom: 6%; max-width: 240px; padding: .65rem .9rem .65rem .65rem; }
+  .hero-badge img { width: 38px; height: 38px; }
+}
+/* Reviews: softer cards so the first scroll stays calm after the hero */
+.gr-card { transform: none; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -26px rgba(10, 48, 58, .35); border-radius: 22px; }
+.gr-card:hover { transform: translateY(-3px); }
+.gr-card.gr-card--cta { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; grid-column: 1 / -1; padding: 1.4rem 1.6rem; background: var(--pink-l); }
+.gr-card--cta .gr-text { font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+.gr-score { box-shadow: 0 0 0 1px var(--line), 0 14px 30px -20px rgba(10, 48, 58, .35); }
+.g-reviews:not(.is-live) .gr-track { padding-block: .25rem 1rem; }
+/* Hero glow fades out fully before the section edge */
+.hero { background:
+    radial-gradient(55% 65% at 88% 38%, #e2f6f3 0%, rgba(226, 246, 243, 0) 70%),
+    radial-gradient(30% 35% at 4% 62%, #fff1f5 0%, rgba(255, 241, 245, 0) 70%),
+    #fff; }
+/* Intro paragraph: one accent (pink), one typeface, calmer size */
+.manifesto { padding-block: clamp(4rem, 8vw, 7rem) clamp(3.5rem, 7vw, 6rem); }
+.manifesto p.big { font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.25; }
+.manifesto .w.em, .manifesto .w.tl { font-family: var(--serif); font-weight: 600; color: var(--pink-d); text-decoration: none; }
+@media (max-width: 760px) {
+  .g-reviews:not(.is-live) .gr-track { grid-auto-columns: 100%; overflow: visible; }
+  .gr-card.gr-card--cta { flex-direction: column; align-items: flex-start; }
+  .gr-card--cta .gr-text { white-space: normal; }
+}
