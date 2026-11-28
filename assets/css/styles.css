@@ -937,3 +937,38 @@ h1 em, h2 em, h3 em, .hero-title em, .display em, .finale h2 em, .scene h3 em {
   .gr-track { grid-auto-columns: 82%; }
   .gr-card.gr-card--cta { grid-column: span 1; }
 }
+
+/* ==========================================================================
+   Web Interface Guidelines fixes (Vercel checklist review)
+   ========================================================================== */
+/* No endless motion: loops run ~5s when they scroll into view, then rest */
+.orbit-text { animation: none; }
+.float, .sign { animation-iteration-count: 1; }
+.twinkle, .fall, .status-chip.is-open .status-dot::after, .map-pin { animation-iteration-count: 2; }
+.swish, .screen-glow { animation-iteration-count: 1; }
+.snipper .bl-a, .snipper .bl-b { animation-iteration-count: 5; }
+.scene:not(.in-view) :is(.float, .twinkle, .swish, .fall, .screen-glow, .bl-a, .bl-b),
+.door:not(.in-view) .sign, .map-card:not(.in-view) .map-pin,
+.status-chip:not(.in-view) .status-dot::after { animation: none; }
+
+/* Phones & reduced motion: the 5 steps stack vertically instead of swipe-only */
+@media (max-width: 760px), (prefers-reduced-motion: reduce) {
+  .story-track { display: block !important; overflow: visible !important; scroll-snap-type: none !important; }
+  .scene { width: auto !important; }
+  .story-progress { display: none; }
+}
+
+/* Reviews: wrap into a grid on desktop so every card is reachable with a mouse */
+@media (min-width: 761px) {
+  .gr-track { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+
+/* Typography */
+h1, h2, h3, .hero-title, .display { text-wrap: balance; }
+p, .gr-text, .item-desc { text-wrap: pretty; }
+.item-price, .bk-opt .p, .facts b, .hours td { font-variant-numeric: tabular-nums; }
+
+/* Touch */
+a, button, label, summary, [role="button"] { touch-action: manipulation; }
+a, button { -webkit-tap-highlight-color: rgba(241, 81, 130, .15); }
+@media (max-width: 1020px) { .nav { overscroll-behavior: contain; } }

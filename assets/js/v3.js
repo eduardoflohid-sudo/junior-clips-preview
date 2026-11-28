@@ -132,15 +132,21 @@
   addEventListener('load', () => { sizeStory(); onScroll(); });
   sizeStory(); onScroll();
 
-  /* ribbon drifts on its own and speeds up with scroll velocity */
-  if (ribbon && !reduce) {
+  /* Ribbon and orbit text move only while the visitor scrolls, never on their
+     own (no endless autoplay motion), and coast to a stop afterwards. */
+  const orbit = $('.orbit-text');
+  if ((ribbon || orbit) && !reduce) {
     const loop = () => {
       const dy = scrollY - lastScroll; lastScroll = scrollY;
-      vel += (Math.abs(dy) * 0.25 - vel) * 0.1;
-      ribbonX -= 0.6 + vel;
-      const half = ribbon.scrollWidth / 2;
-      if (-ribbonX > half) ribbonX += half;
-      ribbon.style.transform = `translate3d(${ribbonX}px,0,0)`;
+      vel += (Math.abs(dy) * 0.3 - vel) * 0.1;
+      if (vel < 0.01) vel = 0;
+      if (ribbon && vel) {
+        ribbonX -= vel;
+        const half = ribbon.scrollWidth / 2;
+        if (-ribbonX > half) ribbonX += half;
+        ribbon.style.transform = `translate3d(${ribbonX}px,0,0)`;
+      }
+      if (orbit) orbit.style.transform = `rotate(${(scrollY * 0.12).toFixed(1)}deg)`;
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -192,4 +198,12 @@
       return `<i style="left:${x}%;top:${y}%;width:${s}px;height:${s * (i % 3 ? 1 : 2.2)}px;--r:${(i * 47) % 180}deg;background:${cols[i % 4]};border-radius:${i % 2 ? '50%' : '3px'}"></i>`;
     }).join('');
   }
+
+  /* ---------- Decorative loops play ~5s each time they come into view ----------
+     (no endless motion; replays when the visitor scrolls back) */
+  const motionEls = $$('.scene, .door, .map-card, .status-chip');
+  if (motionEls.length && 'IntersectionObserver' in window) {
+    const mio = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)), { threshold: 0.25 });
+    motionEls.forEach((el) => mio.observe(el));
+  } else motionEls.forEach((el) => el.classList.add('in-view'));
 })();
