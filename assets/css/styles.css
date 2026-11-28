@@ -990,3 +990,4 @@ a, button { -webkit-tap-highlight-color: rgba(241, 81, 130, .15); }
 .finale p, .cta-box, .cta-box .lead, .cta-box .eyebrow, .ticket-stub small { color: var(--ink-on-pink); }
 .finale .btn--ghost-light, .cta-box .btn--ghost { --fg: var(--ink-on-pink); box-shadow: inset 0 0 0 2px var(--ink-on-pink); }
 .face--front .nameplate small { color: var(--ink-on-pink); }
+.finale h2 em { color: #fff; }

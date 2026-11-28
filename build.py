@@ -17,6 +17,9 @@ written to the project root. Run:  python3 build.py
 import json
 import pathlib
 import re
+import hashlib as _hl
+# Cache-busting: changes whenever CSS/JS change, so browsers fetch the new files
+ASSET_V = _hl.sha1(b"".join(open(f, "rb").read() for f in ["assets/css/styles.css", "assets/js/main.js", "assets/js/snip.js", "assets/js/v3.js", "assets/js/reviews.js"])).hexdigest()[:8]
 
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "_src"
@@ -116,6 +119,7 @@ def build():
         hd = re.sub(r" (>)", r"\1", hd.replace(' >', '>'))
         body = body.replace("<!--CARDS-->", cards())
         h = h.replace("{{bodyclass}}", meta.get("bodyclass", "inner"))
+        h = h.replace("{{assetv}}", ASSET_V)
         out = h + hd + body + footer
         (ROOT / page.name).write_text(out)
         print("built", page.name, f"{len(out)//1024} KB")
