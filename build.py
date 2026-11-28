@@ -120,13 +120,15 @@ def build():
         body = body.replace("<!--CARDS-->", cards())
         h = h.replace("{{bodyclass}}", meta.get("bodyclass", "inner"))
         h = h.replace("{{assetv}}", ASSET_V)
+        # Pages kept out of search for good (e.g. the form thank-you page), even after launch
+        h = h.replace("{{noindex}}", '<meta name="robots" content="noindex">\n  ' if meta.get("sitemap") == "no" else "")
         out = h + hd + body + footer
         (ROOT / page.name).write_text(out)
         print("built", page.name, f"{len(out)//1024} KB")
 
     urls = "".join(
         f"  <url><loc>https://juniorclips.com{parse(p.read_text())[0]['path']}</loc></url>\n"
-        for p in pages if p.name != "404.html")
+        for p in pages if p.name != "404.html" and parse(p.read_text())[0].get("sitemap") != "no")
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
     (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: https://juniorclips.com/sitemap.xml\n")

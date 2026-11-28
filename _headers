@@ -1,0 +1,7 @@
+# Pages must be re-checked on every visit so content changes show up right away.
+# CSS/JS are versioned with ?v=<content hash> by build.py. Images are NOT versioned:
+# give a changed photo a new file name, or it may be cached under the old one.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/
+  Cache-Control: public, max-age=0, must-revalidate

@@ -9,14 +9,15 @@
      1. Paste a Google Maps Platform browser key into GOOGLE_KEY.
         Restrict it to your website address and to the
         "Maps JavaScript API" + "Places API (New)".
-     2. Optional: paste the salon's Place ID into PLACE_ID. If it is empty,
-        the script finds the salon by its address and prints the ID in the
-        browser console so you can paste it here.
+     2. PLACE_ID is already filled in. It was checked on 2026-11-28 with
+        Google's Place ID Finder and matches the Google Maps listing at
+        3030 Plaza Bonita Rd Store #9102. Google suggests refreshing IDs
+        older than 12 months (a free ID-only Place Details request).
    Until a key is added, the section shows a "Read our Google reviews" link.
    --------------------------------------------------------------------------- */
 (() => {
   const GOOGLE_KEY = '';
-  const PLACE_ID = '';
+  const PLACE_ID = 'ChIJVf9LPuNR2YARUnyeTIIOHMI'; // verified 2026-11-28
   const MIN_RATING = 4;          // 4 = show 4★ and 5★ reviews, 5 = 5★ only
   const SEARCH = 'Junior Clips, 3030 Plaza Bonita Rd, National City, CA 91950';
 
@@ -34,10 +35,11 @@
     const when = r.relativePublishTimeDescription || '';
     const photo = a.photoURI ? `<img src="${esc(a.photoURI)}" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">` : `<span class="gr-initial">${esc((a.displayName || '?')[0])}</span>`;
     const name = a.uri ? `<a href="${esc(a.uri)}" target="_blank" rel="noopener">${esc(a.displayName || 'Google user')}</a>` : esc(a.displayName || 'Google user');
+    const src = r.googleMapsURI ? ` · <a href="${esc(r.googleMapsURI)}" target="_blank" rel="noopener">View on Google Maps</a>` : '';
     return `<article class="gr-card" role="listitem" style="--i:${i}">
       <div class="gr-stars-row" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div>
       <p class="gr-text">${esc(text)}</p>
-      <footer class="gr-author">${photo}<span><b>${name}</b><small>${esc(when)} · on Google</small></span></footer>
+      <footer class="gr-author">${photo}<span><b>${name}</b><small>${esc(when)}${src}</small></span></footer>
     </article>`;
   };
 
@@ -45,11 +47,17 @@
     const good = (place.reviews || []).filter((r) => (r.rating || 0) >= MIN_RATING && ((typeof r.text === 'string' ? r.text : r.text?.text) || '').trim());
     if (place.googleMapsURI) root.querySelectorAll('[data-gr-link]').forEach((l) => { l.href = place.googleMapsURI; });
     if (place.rating) {
-      $('[data-gr-rating]').textContent = place.rating.toFixed(1);
-      $('[data-gr-count]').textContent = place.userRatingCount ? `${place.userRatingCount.toLocaleString()} Google reviews` : 'on Google';
+      // The aggregate covers every Google review, not just the cards shown.
+      $('[data-gr-rating]').textContent = `${place.rating.toFixed(1)} ★`;
+      $('[data-gr-count]').textContent = 'overall rating on Google';
+      const sub = $('[data-gr-sub]');
+      if (sub && place.userRatingCount) { sub.textContent = `from ${place.userRatingCount.toLocaleString()} reviews`; sub.hidden = false; }
+      $('[data-gr-attr]')?.removeAttribute('hidden');
     }
     if (!good.length) return; // keep the link card
     track.innerHTML = good.map(card).join('');
+    const note = $('[data-gr-note]');
+    if (note) note.textContent = `Showing ${good.length} of the up to 5 reviews Google lists first ("most relevant"), limited to ${MIN_RATING === 5 ? '5★' : `${MIN_RATING}★ and up`} reviews with text. The overall rating includes every review. Google checks for and removes fake reviews but doesn’t verify them.`;
     root.classList.add('is-live');
   };
 

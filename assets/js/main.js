@@ -17,16 +17,39 @@
   onScroll();
 
   /* ---------- Mobile menu ---------- */
+  // Overlay below 1021px: focus moves into the menu, everything behind it is
+  // inert, Tab cycles between the close button and the menu, Escape closes and
+  // returns focus to the button. Growing to desktop width closes it cleanly.
   const toggle = $('.menu-toggle');
   const nav = $('#site-nav');
-  const setMenu = (open) => {
+  const mobileMQ = matchMedia('(max-width: 1020px)');
+  const behind = () => [$('.skip-link'), $('main'), $('.site-footer'), $('.mobile-bar'), $('.brand'), $('.header-phone'), $('.header-cta .btn')].filter(Boolean);
+  // DOM order: the menu items come first, then the close button.
+  const menuFocusables = () => [...$$('a[href], button:not([disabled])', nav).filter((el) => el.offsetParent !== null), toggle];
+  const setMenu = (open, { restoreFocus = false } = {}) => {
+    if (!toggle || !nav) return;
     toggle.setAttribute('aria-expanded', open);
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     nav.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
+    behind().forEach((el) => { el.inert = open; });
+    if (open) requestAnimationFrame(() => $('a[href]', nav)?.focus());
+    else if (restoreFocus) toggle.focus();
   };
-  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-  nav?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  window.__jcCloseMenu = () => setMenu(false); // used by the booking ticket
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    setMenu(open, { restoreFocus: !open });
+  });
+  nav?.addEventListener('click', (e) => { if (e.target.closest('a') && mobileMQ.matches) setMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !nav?.classList.contains('is-open')) return;
+    const f = menuFocusables();
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || i === -1)) { e.preventDefault(); f[0].focus(); }
+  });
+  mobileMQ.addEventListener?.('change', (e) => { if (!e.matches && nav?.classList.contains('is-open')) setMenu(false); });
 
   /* ---------- Dropdown ---------- */
   $$('.nav-drop').forEach((drop) => {
@@ -35,9 +58,16 @@
     const set = (open) => { btn.setAttribute('aria-expanded', open); menu.classList.toggle('is-open', open); };
     btn.addEventListener('click', (e) => { e.stopPropagation(); set(btn.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('click', (e) => { if (!drop.contains(e.target)) set(false); });
-    drop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    drop.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || btn.getAttribute('aria-expanded') !== 'true') return;
+      e.stopPropagation(); // close only the dropdown; a second Escape closes the mobile menu
+      set(false); btn.focus();
+    });
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav?.classList.contains('is-open')) { setMenu(false); toggle.focus(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav?.classList.contains('is-open')) return;
+    setMenu(false, { restoreFocus: true });
+  });
 
   /* ---------- Opening hours (America/Los_Angeles) ---------- */
   // Mon–Sat 10:00–20:00, Sun 11:00–19:00 (from the official FAQ)
@@ -160,61 +190,135 @@
     map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
   }
 
-  /* ---------- Forms: validation + hand-off to email ----------
-     The original site posts to WordPress. This static build validates input,
-     then opens a pre-filled email to the salon so nothing is lost.
-     Swap `deliver()` for the real endpoint (Formspree, Netlify Forms, etc.) at launch. */
-  const EMAIL = 'wecare@juniorclips.com';
+  /* ---------- Forms: validation + POST delivery ----------
+     Each form POSTs (never GET, so nothing personal lands in a URL) to its
+     `action`. On Netlify that is Netlify Forms: the form is detected at deploy
+     time (data-netlify + form-name) and notifications are set up in the Netlify
+     dashboard, so no address or key lives in this file. To use another
+     provider, change the form's `action` (and drop the data-netlify attributes).
+     Without JavaScript the browser does the same POST and the host shows
+     /thanks.html. Success is only shown after the endpoint answers 2xx. */
+  const CONTACT = { email: 'wecare@juniorclips.com', tel: '+16197969968', telLabel: '(619) 796-9968' };
+  const TIMEOUT_MS = 15000;
   const messages = {
     valueMissing: 'This field is required.',
     typeMismatch: 'Please enter a valid email address.',
     patternMismatch: 'Please use numbers and phone characters only.',
+    tooLong: 'This is a little too long. Please shorten it.',
+    radio: 'Please choose one option.',
+    consent: 'Please agree to the privacy notice to continue.',
   };
-  const validateField = (input) => {
-    const field = input.closest('.field');
-    if (!field) return true;
-    const err = $('.field-error', field);
-    const v = input.validity;
-    let msg = '';
-    if (!v.valid) msg = v.valueMissing ? messages.valueMissing : v.typeMismatch ? messages.typeMismatch : v.patternMismatch ? (input.dataset.msg || messages.patternMismatch) : input.validationMessage;
-    field.classList.toggle('has-error', !!msg);
-    input.setAttribute('aria-invalid', !!msg);
-    if (err) err.textContent = msg;
+  const errFor = (el) => document.getElementById(el.getAttribute('aria-describedby')?.split(' ')[0] || '');
+  const setInvalid = (els, msg, errEl) => {
+    els.forEach((el) => (msg ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid')));
+    errEl?.closest('.field')?.classList.toggle('has-error', !!msg);
+    if (errEl) errEl.textContent = msg;
     return !msg;
   };
-  $$('form[data-form]').forEach((form) => {
-    form.noValidate = true;
-    $$('input, select, textarea', form).forEach((i) => {
-      i.addEventListener('blur', () => { if (i.value) validateField(i); });
-      i.addEventListener('input', () => { if (i.closest('.has-error')) validateField(i); });
-    });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fields = $$('input, select, textarea', form).filter((i) => i.type !== 'hidden' && i.type !== 'checkbox' && i.type !== 'radio');
-      let ok = fields.map(validateField).every(Boolean);
-      // radio groups + required checkbox
-      $$('fieldset[data-required]', form).forEach((fs) => {
-        const checked = $('input:checked', fs);
-        const err = $('.field-error', fs);
-        fs.closest('.field').classList.toggle('has-error', !checked);
-        if (err) err.textContent = checked ? '' : 'Please choose one option.';
-        if (!checked) ok = false;
-      });
-      $$('input[type="checkbox"][required]', form).forEach((cb) => {
-        const err = $('.field-error', cb.closest('.field'));
-        if (err) err.textContent = cb.checked ? '' : 'Please accept to continue.';
-        if (!cb.checked) ok = false;
-      });
-      if (!ok) { $('.has-error input, .has-error select, .has-error textarea', form)?.focus(); return; }
+  const validateInput = (input) => {
+    const v = input.validity;
+    let msg = '';
+    if (!v.valid) {
+      msg = v.valueMissing ? messages.valueMissing
+        : v.typeMismatch ? messages.typeMismatch
+        : v.patternMismatch ? (input.dataset.msg || messages.patternMismatch)
+        : v.tooLong ? messages.tooLong
+        : input.validationMessage;
+    }
+    return setInvalid([input], msg, errFor(input));
+  };
+  const validateRadios = (fs) => {
+    const radios = $$('input[type="radio"]', fs);
+    return setInvalid(radios, radios.some((r) => r.checked) ? '' : messages.radio, errFor(fs));
+  };
+  const validateCheckbox = (cb) => setInvalid([cb], cb.checked ? '' : messages.consent, errFor(cb));
+  // Every check in DOM order, so the first error is the first thing on screen.
+  const checks = (form) => $$('input, select, textarea, fieldset[data-required]', form)
+    .filter((el) => !el.closest('.hp') && el.type !== 'hidden' && !(el.type === 'radio'))
+    .map((el) => el.tagName === 'FIELDSET' ? { el, focus: () => $('input', el), label: el.dataset.label || $('legend', el).textContent, run: () => validateRadios(el) }
+      : el.type === 'checkbox' ? { el, focus: () => el, label: 'Privacy notice', run: () => validateCheckbox(el) }
+      : { el, focus: () => el, label: $(`label[for="${el.id}"]`, form)?.childNodes[0].textContent.trim() || el.name, run: () => validateInput(el) });
 
-      const data = new FormData(form);
-      const subject = form.dataset.subject || 'Website message';
-      const body = [...data.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
-      const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      const success = $('.form-success-tpl', form.parentElement);
-      form.hidden = true;
-      if (success) { success.hidden = false; $('a[data-mail]', success)?.setAttribute('href', href); success.focus(); }
-      location.href = href;
+  const alertBox = (form, html) => {
+    const box = $('[data-form-alert]', form);
+    if (!box) return;
+    box.innerHTML = html || '';
+    box.hidden = !html;
+  };
+  const direct = `<a href="tel:${CONTACT.tel}">call ${CONTACT.telLabel}</a> or <a href="mailto:${CONTACT.email}">email ${CONTACT.email}</a>`;
+  const FAIL = {
+    network: `<p><b>We couldn’t reach our message service.</b> Nothing was sent, and everything you typed is still here. Check your internet connection and press the button again, or ${direct}.</p>`,
+    timeout: `<p><b>This is taking longer than expected.</b> Your message may still have gone through, so to avoid sending it twice, please ${direct} to check. Everything you typed is still here.</p>`,
+    server: `<p><b>Our message service is having trouble right now.</b> Everything you typed is still here. Please try again in a few minutes, or ${direct}.</p>`,
+    rejected: `<p><b>Our message service didn’t accept this message.</b> Everything you typed is still here. Please check your details and try again, or ${direct}.</p>`,
+  };
+
+  $$('form[data-form]').forEach((form) => {
+    form.noValidate = true; // we show our own messages; without JS the browser's native checks still run
+    const btn = $('button[type="submit"]', form);
+    const status = $('[data-form-status]', form);
+    const success = $('[data-form-success]', form.parentElement);
+    let sending = false;
+    let sent = false;
+
+    $$('input, select, textarea', form).forEach((i) => {
+      if (i.closest('.hp') || i.type === 'hidden') return;
+      const run = () => (i.type === 'radio' ? validateRadios(i.closest('fieldset')) : i.type === 'checkbox' ? validateCheckbox(i) : validateInput(i));
+      i.addEventListener('blur', () => { if (i.type !== 'radio' && i.type !== 'checkbox' && i.value) run(); });
+      i.addEventListener(i.type === 'radio' || i.type === 'checkbox' ? 'change' : 'input', () => { if (i.getAttribute('aria-invalid') === 'true' || i.closest('.has-error')) run(); });
+    });
+
+    const setBusy = (on) => {
+      sending = on;
+      form.setAttribute('aria-busy', on);
+      btn.disabled = on;
+      btn.firstChild.textContent = on ? 'Sending… ' : `${btn.dataset.label} `;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending || sent) return; // no double submits
+      alertBox(form, '');
+      const list = checks(form);
+      const bad = list.filter((c) => !c.run());
+      if (bad.length) {
+        bad[0].focus()?.focus();
+        status.textContent = '';
+        await new Promise((r) => setTimeout(r, 60)); // re-announce even if the text repeats
+        status.textContent = `Please fix ${bad.length === 1 ? '1 field' : `${bad.length} fields`}: ${bad.map((c) => c.label.replace(/\s+/g, ' ').trim()).join(', ')}.`;
+        return;
+      }
+      setBusy(true);
+      status.textContent = 'Sending…';
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, TIMEOUT_MS);
+      let res;
+      let timedOut = false;
+      try {
+        res = await fetch(form.getAttribute('action') || location.pathname, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json, text/html;q=0.9' },
+          body: new URLSearchParams(new FormData(form)).toString(),
+          signal: ctrl.signal,
+          credentials: 'same-origin',
+          redirect: 'follow',
+        });
+      } catch {
+        res = null;
+      } finally {
+        clearTimeout(timer);
+      }
+      if (res && res.ok) {
+        sent = true;
+        form.hidden = true;
+        if (success) { success.hidden = false; success.focus(); }
+        status.textContent = '';
+        return;
+      }
+      setBusy(false);
+      const kind = !res ? (timedOut ? 'timeout' : 'network') : res.status >= 500 ? 'server' : 'rejected';
+      status.textContent = '';
+      alertBox(form, FAIL[kind]);
     });
   });
 
