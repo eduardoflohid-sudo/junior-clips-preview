@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://juniorclips.com/sitemap.xml

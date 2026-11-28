@@ -1,0 +1,33 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Junior Clips home">
+      <img src="assets/img/mark.png" alt="" width="48" height="48">
+      <span class="brand-name">Junior<span>Clips</span></span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul class="nav-list">
+        <li><a href="index.html#services" {{nav:services}}>Services &amp; Prices</a></li>
+        <li><a href="index.html#stylists" {{nav:stylists}}>Our Stylists</a></li>
+        <li><a href="index.html#visit" {{nav:visit}}>Visit Us</a></li>
+        <li class="nav-drop">
+          <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="parents-menu">For Parents <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <ul class="nav-drop-menu" id="parents-menu">
+            <li><a href="faq.html" {{nav:faq}}>FAQs <small>Pricing, booking &amp; what to expect</small></a></li>
+            <li><a href="first-haircut.html" {{nav:first}}>First Haircut Guide <small>Make it a happy memory</small></a></li>
+            <li><a href="policies.html" {{nav:policies}}>Salon Policies <small>Appointments, privacy &amp; SMS</small></a></li>
+          </ul>
+        </li>
+        <li><a href="careers.html" {{nav:careers}}>Join Our Team</a></li>
+      </ul>
+      <div class="nav-mobile-cta" style="display:none">
+        <a class="btn" href="https://go.booker.com/location/JuniorClips" target="_blank" rel="noopener"><svg aria-hidden="true" class="snip-ico"><use href="#i-scissors"/></svg>Book online</a>
+        <a class="btn btn--ghost" href="tel:+16197969968"><svg aria-hidden="true"><use href="#i-phone"/></svg>(619) 796-9968</a>
+      </div>
+    </nav>
+    <div class="header-cta">
+      <a class="header-phone" href="tel:+16197969968" aria-label="Call Junior Clips at (619) 796-9968"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>(619) 796-9968</span></a>
+      <a class="btn btn--sm" href="https://go.booker.com/location/JuniorClips" target="_blank" rel="noopener">Book Now</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
+    </div>
+  </div>
+</header>
