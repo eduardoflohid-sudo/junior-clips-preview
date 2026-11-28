@@ -852,7 +852,7 @@ h1 em, h2 em, h3 em, .hero-title em, .display em, .finale h2 em, .scene h3 em {
 /* Pastel sections like the live site (white, sky, mint, blush) */
 .scene:nth-child(1) { --bg: var(--sky-l); --fg: var(--ink); }
 .scene:nth-child(1) .parent { background: rgba(10, 48, 58, .07); }
-.scene:nth-child(5) { --bg: var(--mint-l); }
+.scene:nth-child(5) { --bg: #fff; }
 .heroes { background: var(--sky-l); }
 .corner { background: var(--peach-l); }
 .story-head h2 { background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
