@@ -460,10 +460,9 @@ a.chip:hover { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
    ========================================================================== */
 .finale { position: relative; background: var(--pink); color: #fff; overflow: clip; padding-block: clamp(6rem, 12vw, 10rem); text-align: center; }
 .finale h2 { color: #fff; font-size: clamp(3.2rem, 10vw, 9.5rem); line-height: .88; letter-spacing: -.05em; margin: 0 auto 2rem; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
-.finale h2 em { color: var(--sun); }
 .finale p { font-size: 1.15rem; color: rgba(255, 255, 255, .9); max-width: 46ch; margin: 0 auto 2.25rem; }
 .finale .hero-actions { justify-content: center; }
-.finale-kids { width: clamp(160px, 22vw, 280px); margin: 3rem auto -1rem; filter: drop-shadow(0 20px 20px rgba(20, 33, 61, .25)); }
+.finale-kids { width: clamp(160px, 22vw, 280px); margin: 3rem auto -1rem; }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i { position: absolute; width: 14px; height: 14px; border-radius: 4px; background: var(--sun); transform: rotate(var(--r)); opacity: .9; }
 
@@ -972,3 +971,22 @@ p, .gr-text, .item-desc { text-wrap: pretty; }
 a, button, label, summary, [role="button"] { touch-action: manipulation; }
 a, button { -webkit-tap-highlight-color: rgba(241, 81, 130, .15); }
 @media (max-width: 1020px) { .nav { overscroll-behavior: contain; } }
+/* Accent words must stay visible on coloured sections */
+.finale h2 em, .scene:nth-child(2) h3 em, .scene:nth-child(4) h3 em { color: var(--ink); }
+.scene:nth-child(3) h3 em { color: var(--pink-d); }
+/* Brand-pink sections: big white headlines, dark-teal small text (readable) */
+.scene:nth-child(4) { --fg: var(--ink); }
+.scene:nth-child(4) h3 { color: #fff; }
+.scene:nth-child(4) .parent { background: rgba(255, 255, 255, .35); }
+.finale p, .cta-box .lead, .cta-box .eyebrow, .cta-box { color: var(--ink); }
+.finale .btn--ghost-light, .cta-box .btn--ghost { --bg: transparent; --fg: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.finale .btn--ghost-light:hover, .cta-box .btn--ghost:hover { --bg: var(--ink); --fg: #fff; }
+.ticket-stub small { color: var(--ink); opacity: 1; }
+/* Buttons inside articles keep their own text colour */
+.prose a.btn, .callout a.btn { color: var(--fg); text-decoration: none; }
+/* Text on brand pink uses a deeper teal so small text passes 4.5:1 */
+:root { --ink-on-pink: #04222b; }
+.scene:nth-child(4) { --fg: var(--ink-on-pink); }
+.finale p, .cta-box, .cta-box .lead, .cta-box .eyebrow, .ticket-stub small { color: var(--ink-on-pink); }
+.finale .btn--ghost-light, .cta-box .btn--ghost { --fg: var(--ink-on-pink); box-shadow: inset 0 0 0 2px var(--ink-on-pink); }
+.face--front .nameplate small { color: var(--ink-on-pink); }
