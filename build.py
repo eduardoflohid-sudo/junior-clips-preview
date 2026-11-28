@@ -76,7 +76,7 @@ def parse(text):
 TEAM = [("Ana", "ana", "Kids’ Hair Expert", "Store Manager"), ("Silvia", "silvia", "Kids’ Hair Expert", ""),
         ("Jessica", "jessica", "Kids’ Hair Expert", ""), ("Lolis", "lolis", "Kids’ Hair Expert", ""),
         ("Alexa", "alexa", "Kids’ Hair Expert", ""), ("Ale", "ale", "Kids’ Hair Expert", ""),
-        ("Niki", "niki", "Kids’ Hair Expert", ""), ("Natalie", "natalie", "Kids’ Hair Expert", ""), ("Isabel", "isabel", "Kids’ Hair Expert", "")]
+        ("Natalie", "natalie", "Kids’ Hair Expert", ""), ("Isabel", "isabel", "Kids’ Hair Expert", "")]
 
 
 def cards():
